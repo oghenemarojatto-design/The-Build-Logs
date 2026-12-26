@@ -26,4 +26,9 @@ urlpatterns = [
     path("bookmarks/", views.get_bookmarks, name="get-bookmarks"),
     path("posts/<int:post_id>/bookmark/", views.add_bookmark, name="add-bookmark"),
     path("posts/<int:post_id>/bookmark/remove/", views.remove_bookmark, name="remove-bookmark"),
+
+    # Notifications
+    path("notifications/", views.get_notifications, name="get-notifications"),
+    path("notifications/<int:notification_id>/read/", views.mark_notification_read, name="mark-notification-read"),
+    path("notifications/read-all/", views.mark_all_notifications_read, name="mark-all-notifications-read"),
 ]

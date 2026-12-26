@@ -5,7 +5,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from django.contrib.auth import authenticate
-from .models import Post, Comment, Bookmark, Like
+
+from .models import Post, Comment, Bookmark, Like, Notification
 from .serializers import PostSerializer, CommentSerializer, BookmarkSerializer
 
 
@@ -101,7 +102,11 @@ def logout_view(request):
 def get_posts(request):
     posts = Post.objects.all().select_related('author')
 
-    serializer = PostSerializer(posts, many=True, context={'request': request})
+    serializer = PostSerializer(
+        posts,
+        many=True,
+        context={'request': request}
+    )
 
     return Response(serializer.data)
 
@@ -116,6 +121,7 @@ def create_post(request):
 
     if serializer.is_valid():
         serializer.save(author=request.user)
+
         return Response(
             serializer.data,
             status=status.HTTP_201_CREATED
@@ -133,7 +139,10 @@ def get_post_detail(request, pk):
     try:
         post = Post.objects.get(pk=pk)
 
-        serializer = PostSerializer(post, context={'request': request})
+        serializer = PostSerializer(
+            post,
+            context={'request': request}
+        )
 
         return Response(serializer.data)
 
@@ -144,9 +153,7 @@ def get_post_detail(request, pk):
         )
 
 
-# ==========================
 # UPDATE POST
-# ==========================
 
 @api_view(['PUT'])
 @permission_classes([IsAuthenticated])
@@ -183,9 +190,7 @@ def update_post(request, pk):
         )
 
 
-# ==========================
 # DELETE POST
-# ==========================
 
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
@@ -212,6 +217,8 @@ def delete_post(request, pk):
             status=status.HTTP_404_NOT_FOUND
         )
 
+
+# COMMENTS
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
@@ -266,7 +273,16 @@ def create_comment(request, post_id):
         )
 
         if serializer.is_valid():
-            serializer.save(author=request.user)
+            comment = serializer.save(author=request.user)
+
+            if post.author != request.user:
+                Notification.objects.create(
+                    recipient=post.author,
+                    sender=request.user,
+                    post=post,
+                    notification_type='comment',
+                    message=f'{request.user.username} commented on your post.'
+                )
 
             return Response(
                 serializer.data,
@@ -283,9 +299,9 @@ def create_comment(request, post_id):
             {'error': 'Post not found'},
             status=status.HTTP_404_NOT_FOUND
         )
-# ==========================
+
+
 # BOOKMARKS
-# ==========================
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -295,6 +311,7 @@ def get_bookmarks(request):
     ).select_related('post', 'post__author')
 
     serializer = BookmarkSerializer(bookmarks, many=True)
+
     return Response(serializer.data)
 
 
@@ -341,9 +358,7 @@ def remove_bookmark(request, post_id):
     )
 
 
-# ==========================
 # LIKES
-# ==========================
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
@@ -355,6 +370,15 @@ def like_post(request, post_id):
             user=request.user,
             post=post
         )
+
+        if created and post.author != request.user:
+            Notification.objects.create(
+                recipient=post.author,
+                sender=request.user,
+                post=post,
+                notification_type='like',
+                message=f'{request.user.username} liked your post.'
+            )
 
         return Response({
             "liked": True,
@@ -373,6 +397,7 @@ def like_post(request, post_id):
 def unlike_post(request, post_id):
     try:
         post = Post.objects.get(pk=post_id)
+
         Like.objects.filter(
             user=request.user,
             post=post
@@ -388,3 +413,64 @@ def unlike_post(request, post_id):
             {"error": "Post not found"},
             status=status.HTTP_404_NOT_FOUND
         )
+# NOTIFICATIONS
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_notifications(request):
+    notifications = Notification.objects.filter(
+        recipient=request.user
+    ).select_related('sender', 'post')
+
+    data = []
+
+    for notification in notifications:
+        data.append({
+            'id': notification.id,
+            'sender': notification.sender.username,
+            'post_id': notification.post.id,
+            'post_title': notification.post.title,
+            'type': notification.notification_type,
+            'message': notification.message,
+            'is_read': notification.is_read,
+            'created_at': notification.created_at,
+        })
+
+    unread_count = notifications.filter(is_read=False).count()
+
+    return Response({
+        'notifications': data,
+        'unread_count': unread_count
+    })
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def mark_notification_read(request, notification_id):
+    try:
+        notification = Notification.objects.get(
+            id=notification_id,
+            recipient=request.user
+        )
+
+        notification.is_read = True
+        notification.save(update_fields=['is_read'])
+
+        return Response({'message': 'Notification marked as read'})
+
+    except Notification.DoesNotExist:
+        return Response(
+            {'error': 'Notification not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def mark_all_notifications_read(request):
+    Notification.objects.filter(
+        recipient=request.user,
+        is_read=False
+    ).update(is_read=True)
+
+    return Response({'message': 'All notifications marked as read'})
