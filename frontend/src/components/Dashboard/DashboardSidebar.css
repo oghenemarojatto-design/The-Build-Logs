@@ -1,15 +1,37 @@
-.dashboard-sidebar{
-    width:260px;
-    background:#111827;
-    color:white;
-    padding:30px;
+.dashboard-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: var(--card-bg, #ffffff);
+  color: var(--text-color, #0f172a);
+  border-right: 1px solid var(--border-color, #e2e8f0);
+  padding: 30px;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
-.dashboard-sidebar h2{
-    margin-bottom:40px;
+.dashboard-sidebar h2 {
+  margin-bottom: 40px;
+  color: var(--text-color, #0f172a);
 }
 
-.dashboard-sidebar p{
-    margin:20px 0;
-    cursor:pointer;
+.dashboard-sidebar p {
+  margin: 20px 0;
+  cursor: pointer;
+  color: var(--muted-color, #64748b);
+  transition: color 0.2s ease;
+}
+
+.dashboard-sidebar p:hover {
+  color: #2563eb;
+}
+
+@media (max-width: 760px) {
+  .dashboard-sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .dashboard-sidebar h2 {
+    margin-bottom: 20px;
+  }
 }
