@@ -111,7 +111,7 @@ export default function RegisterPage() {
           <h1>Create Account</h1>
 
           <p>
-            Join BlueBlog and start sharing ideas with creators
+            Join The Build Logs and start sharing ideas with creators
             around the world.
           </p>
         </div>

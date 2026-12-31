@@ -10,6 +10,8 @@ from .models import Post, Comment, Bookmark, Like, Notification
 from .serializers import PostSerializer, CommentSerializer, BookmarkSerializer
 
 
+# REGISTER
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register(request):
@@ -53,6 +55,8 @@ def register(request):
     }, status=status.HTTP_201_CREATED)
 
 
+# LOGIN
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login_view(request):
@@ -83,6 +87,8 @@ def login_view(request):
     )
 
 
+# LOGOUT
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
@@ -97,10 +103,17 @@ def logout_view(request):
     )
 
 
+# GET ALL POSTS WITH CATEGORY FILTERING
+
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def get_posts(request):
     posts = Post.objects.all().select_related('author')
+
+    category = request.query_params.get('category')
+
+    if category:
+        posts = posts.filter(category=category)
 
     serializer = PostSerializer(
         posts,
@@ -110,6 +123,8 @@ def get_posts(request):
 
     return Response(serializer.data)
 
+
+# CREATE POST
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -132,6 +147,8 @@ def create_post(request):
         status=status.HTTP_400_BAD_REQUEST
     )
 
+
+# GET POST DETAIL
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
@@ -413,6 +430,8 @@ def unlike_post(request, post_id):
             {"error": "Post not found"},
             status=status.HTTP_404_NOT_FOUND
         )
+
+
 # NOTIFICATIONS
 
 @api_view(['GET'])

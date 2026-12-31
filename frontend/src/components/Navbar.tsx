@@ -7,6 +7,7 @@ import {
   FiMenu,
   FiX,
   FiBookOpen,
+  FiPlayCircle,
 } from "react-icons/fi";
 
 import ProfileDropdown from "./ProfileDropdown";
@@ -56,6 +57,11 @@ function Navbar() {
 
           <NavLink to="/posts" onClick={closeMobileMenu}>
             Articles
+          </NavLink>
+
+          <NavLink to="/watch" onClick={closeMobileMenu}>
+            <FiPlayCircle />
+            Watch
           </NavLink>
 
           <NavLink to="/categories" onClick={closeMobileMenu}>

@@ -38,11 +38,13 @@ export const getPost = async (id: number): Promise<Post> => {
 /* Create a post */
 export const createPost = async (
   title: string,
-  content: string
+  content: string,
+  category: string
 ): Promise<Post> => {
   const response = await api.post("/posts/create/", {
     title,
     content,
+    category,
   });
 
   return response.data;
@@ -55,9 +57,7 @@ export const createComment = async (
 ): Promise<Comment> => {
   const response = await api.post(
     `/posts/${postId}/comments/create/`,
-    {
-      content,
-    }
+    { content }
   );
 
   return response.data;
@@ -86,8 +86,6 @@ export const removeBookmark = async (postId: number) => {
   const response = await api.delete(`/posts/${postId}/bookmark/remove/`);
   return response.data;
 };
-
-
 
 /* Get the logged-in user's bookmarks */
 export const getBookmarks = async () => {

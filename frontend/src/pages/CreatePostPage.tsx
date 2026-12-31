@@ -3,19 +3,35 @@ import { useNavigate } from "react-router-dom";
 import { createPost } from "../services/posts";
 import "./CreatePostPage.css";
 
+const categories = [
+  { value: "technology", label: "Technology" },
+  { value: "artificial-intelligence", label: "Artificial Intelligence" },
+  { value: "programming", label: "Programming" },
+  { value: "science-nature", label: "Science & Nature" },
+  { value: "cybersecurity", label: "Cybersecurity" },
+  { value: "gaming-anime", label: "Gaming & Anime" },
+  { value: "sports", label: "Sports" },
+  { value: "music-entertainment", label: "Music & Entertainment" },
+  { value: "travel-adventure", label: "Travel & Adventure" },
+  { value: "food-lifestyle", label: "Food & Lifestyle" },
+  { value: "arts-culture", label: "Arts & Culture" },
+  { value: "business-startups", label: "Business & Startups" },
+];
+
 function CreatePostPage() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     title: "",
     content: "",
+    category: "technology",
   });
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setFormData((current) => ({
       ...current,
@@ -35,13 +51,18 @@ function CreatePostPage() {
     setMessage("");
 
     try {
-      await createPost(formData.title.trim(), formData.content.trim());
+      await createPost(
+        formData.title.trim(),
+        formData.content.trim(),
+        formData.category
+      );
 
       setMessage("Your article has been published successfully!");
 
       setFormData({
         title: "",
         content: "",
+        category: "technology",
       });
 
       window.setTimeout(() => {
@@ -156,6 +177,31 @@ function CreatePostPage() {
               <div className="create-post-field-hint">
                 Make it clear, interesting, and memorable.
                 <span>{formData.title.length}/160</span>
+              </div>
+            </div>
+
+            <div className="create-post-field">
+              <div className="create-post-label-row">
+                <label htmlFor="post-category">Article category</label>
+                <span>REQUIRED</span>
+              </div>
+
+              <select
+                id="post-category"
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
+                {categories.map((category) => (
+                  <option key={category.value} value={category.value}>
+                    {category.label}
+                  </option>
+                ))}
+              </select>
+
+              <div className="create-post-field-hint">
+                Choose the category that best describes your article.
               </div>
             </div>
 

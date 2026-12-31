@@ -4,14 +4,39 @@ from django.utils import timezone
 
 
 class Post(models.Model):
+
+    CATEGORY_CHOICES = [
+        ("technology", "Technology"),
+        ("artificial-intelligence", "Artificial Intelligence"),
+        ("programming", "Programming"),
+        ("science-nature", "Science & Nature"),
+        ("cybersecurity", "Cybersecurity"),
+        ("gaming-anime", "Gaming & Anime"),
+        ("sports", "Sports"),
+        ("music-entertainment", "Music & Entertainment"),
+        ("travel-adventure", "Travel & Adventure"),
+        ("food-lifestyle", "Food & Lifestyle"),
+        ("arts-culture", "Arts & Culture"),
+        ("business-startups", "Business & Startups"),
+    ]
+
     title = models.CharField(max_length=200)
     content = models.TextField()
+
+    category = models.CharField(
+        max_length=40,
+        choices=CATEGORY_CHOICES,
+        default="technology"
+    )
+
     created_at = models.DateTimeField(default=timezone.now)
+
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name="posts"
     )
+
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

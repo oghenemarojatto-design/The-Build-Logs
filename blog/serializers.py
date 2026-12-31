@@ -15,7 +15,10 @@ class CommentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Comment
-        fields = ("id", "post", "author", "parent", "content", "created_at", "replies")
+        fields = (
+            "id", "post", "author", "parent",
+            "content", "created_at", "replies"
+        )
         read_only_fields = ("author",)
 
     def get_replies(self, obj):
@@ -32,9 +35,16 @@ class PostSerializer(serializers.ModelSerializer):
     class Meta:
         model = Post
         fields = (
-            "id", "title", "content", "author",
-            "created_at", "updated_at", "comments",
-            "likes_count", "liked_by_user"
+            "id",
+            "title",
+            "content",
+            "category",
+            "author",
+            "created_at",
+            "updated_at",
+            "comments",
+            "likes_count",
+            "liked_by_user",
         )
         read_only_fields = ("author", "created_at", "updated_at")
 

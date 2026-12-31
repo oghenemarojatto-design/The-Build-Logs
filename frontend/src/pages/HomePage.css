@@ -1,3 +1,18 @@
-*.homepage {
+.home-page {
   display: block;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #050b18;
+}
+
+.home-page > section {
+  position: relative;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .home-page {
+    overflow-x: clip;
+  }
 }
